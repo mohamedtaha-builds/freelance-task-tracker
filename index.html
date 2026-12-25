@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام إدارة مهام ومشاريع الفريلانسرز | Freelance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="logo-box">
+          <i class="fa-solid fa-briefcase"></i>
+        </div>
+        <div class="brand-text">
+          <h1>مستقل Pro <span class="badge-version">V1.0</span></h1>
+          <p>لوحة التحكم الذكية لإدارة مشاريع ومهام العمل الحر ومتابعة الأرباح</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="openNewTaskModalBtn" class="btn btn-primary">
+          <i class="fa-solid fa-plus"></i>
+          <span>إضافة مهمة جديدة</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Stats Grid -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon-wrapper icon-blue">
+          <i class="fa-solid fa-list-check"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">إجمالي المهام</span>
+          <h2 id="totalTasksCount" class="stat-value">0</h2>
+          <span class="stat-meta" id="totalTasksMeta">جميع المشاريع والمهام</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper icon-amber">
+          <i class="fa-solid fa-spinner fa-spin-pulse"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">قيد التنفيذ</span>
+          <h2 id="inProgressTasksCount" class="stat-value">0</h2>
+          <span class="stat-meta" id="inProgressMeta">مهام نشطة حالياً</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper icon-emerald">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">المهام المكتملة</span>
+          <h2 id="completedTasksCount" class="stat-value">0</h2>
+          <span class="stat-meta" id="completedRateMeta">نسبة الإنجاز 0%</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper icon-indigo">
+          <i class="fa-solid fa-stopwatch"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">إجمالي الوقت الفعلي</span>
+          <h2 id="totalTrackedTime" class="stat-value">00:00:00</h2>
+          <span class="stat-meta" id="activeTimersCount">0 مؤقت يعمل الآن</span>
+        </div>
+      </div>
+
+      <div class="stat-card stat-card-highlight">
+        <div class="stat-icon-wrapper icon-gold">
+          <i class="fa-solid fa-sack-dollar"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-label">إجمالي الأرباح المحسوبة</span>
+          <div class="stat-earnings-group">
+            <h2 id="totalEarningsUSD" class="stat-value font-earnings">$0.00</h2>
+            <h3 id="totalEarningsEGP" class="stat-subvalue">0.00 ج.م</h3>
+          </div>
+          <span class="stat-meta">الوقت الفعلي × سعر الساعة</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toolbar -->
+    <section class="toolbar-section">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="taskSearchInput" placeholder="ابحث باسم المهمة، العميل، أو الفريلانسر..." autocomplete="off">
+        <button id="clearSearchBtn" class="clear-search-btn" title="مسح البحث" style="display: none;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="filter-groups">
+        <div class="filter-tabs" id="statusFilterTabs">
+          <button class="filter-tab active" data-status="all">الكل</button>
+          <button class="filter-tab" data-status="in-progress">قيد التنفيذ</button>
+          <button class="filter-tab" data-status="completed">المكتملة</button>
+        </div>
+
+        <div class="category-select-wrapper">
+          <i class="fa-solid fa-tags category-select-icon"></i>
+          <select id="categoryFilterSelect">
+            <option value="all">كل التخصصات</option>
+            <option value="programming">برمجة (Programming)</option>
+            <option value="design">تصميم (Design)</option>
+            <option value="automation">أتمتة (Automation)</option>
+            <option value="marketing">تسويق (Marketing)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tasks Main Grid -->
+    <main class="tasks-container">
+      <div id="tasksGrid" class="tasks-grid"></div>
+
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <div class="empty-icon">
+          <i class="fa-regular fa-folder-open"></i>
+        </div>
+        <h3>لا توجد مهام مطابقة</h3>
+        <p>لم يتم العثور على أي مهمة وفق معايير البحث أو الفلترة المختارة.</p>
+        <button id="emptyStateActionBtn" class="btn btn-secondary">
+          <i class="fa-solid fa-arrows-rotate"></i>
+          إعادة ضبط الفلاتر
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-content">
+        <p>نظام إدارة مشاريع الفريلانسرز (V1) &copy; 2026 - مؤقت ذكي وحساب أرباح تلقائي وتخزين محلي</p>
+        <div class="footer-badges">
+          <span class="tech-badge"><i class="fa-brands fa-html5"></i> HTML5</span>
+          <span class="tech-badge"><i class="fa-brands fa-css3-alt"></i> CSS3 Modern</span>
+          <span class="tech-badge"><i class="fa-brands fa-js"></i> Vanilla JS</span>
+        </div>
+      </div>
+    </footer>
+
+  <!-- New Task Modal -->
+  <div id="taskModal" class="modal-overlay" aria-hidden="true" role="dialog">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <i class="fa-solid fa-circle-plus modal-icon"></i>
+          <h3 id="modalTitle">إضافة مهمة جديدة</h3>
+        </div>
+        <button id="closeModalBtn" class="close-modal-btn" aria-label="إغلاق">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="taskForm" class="modal-form" novalidate>
+        <div class="form-group">
+          <label for="taskTitleInput">عنوان المهمة <span class="required-star">*</span></label>
+          <div class="input-with-icon">
+            <i class="fa-solid fa-pen-nib input-icon"></i>
+            <input type="text" id="taskTitleInput" placeholder="مثال: تصميم وتطوير واجهة متجر إلكتروني" required>
+          </div>
+          <span class="form-error" id="taskTitleError">يرجى إدخال عنوان المهمة</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-half">
+            <label for="taskCategoryInput">نوع المهمة <span class="required-star">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-shapes input-icon"></i>
+              <select id="taskCategoryInput" required>
+                <option value="programming">💻 برمجة (Programming)</option>
+                <option value="design">🎨 تصميم (Design)</option>
+                <option value="automation">⚡ أتمتة (Automation)</option>
+                <option value="marketing">📢 تسويق (Marketing)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group col-half">
+            <label for="taskClientInput">اسم العميل <span class="required-star">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-building-user input-icon"></i>
+              <input type="text" id="taskClientInput" placeholder="مثال: شركة الأفق التقني" required>
+            </div>
+            <span class="form-error" id="taskClientError">يرجى تحديد اسم العميل</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-half">
+            <label for="taskFreelancerInput">اسم الفريلانسر <span class="required-star">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-user-tie input-icon"></i>
+              <input type="text" id="taskFreelancerInput" placeholder="مثال: محمد علي" required>
+            </div>
+            <span class="form-error" id="taskFreelancerError">يرجى إدخال اسم الفريلانسر</span>
+          </div>
+
+          <div class="form-group col-half">
+            <label for="taskHourlyRateInput">سعر الساعة <span class="required-star">*</span></label>
+            <div class="rate-input-group">
+              <div class="input-with-icon rate-val">
+                <i class="fa-solid fa-coins input-icon"></i>
+                <input type="number" id="taskHourlyRateInput" min="1" step="0.5" placeholder="مثال: 30" required>
+              </div>
+              <select id="taskCurrencyInput" class="currency-select" title="اختر العملة">
+                <option value="USD">دولار ($)</option>
+                <option value="EGP">جنيه (ج.م)</option>
+              </select>
+            </div>
+            <span class="form-error" id="taskRateError">يرجى إدخال سعر ساعة صالح</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-half">
+            <label for="taskStartDateInput">تاريخ البدء <span class="required-star">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-calendar-day input-icon"></i>
+              <input type="date" id="taskStartDateInput" required>
+            </div>
+            <span class="form-error" id="taskStartDateError">يرجى تحديد تاريخ البدء</span>
+          </div>
+
+          <div class="form-group col-half">
+            <label for="taskDueDateInput">تاريخ التسليم (Deadline) <span class="required-star">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-calendar-check input-icon"></i>
+              <input type="date" id="taskDueDateInput" required>
+            </div>
+            <span class="form-error" id="taskDueDateError">يرجى تحديد تاريخ التسليم</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-secondary">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="saveTaskBtn">
+            <i class="fa-solid fa-floppy-disk"></i>
+            حفظ المهمة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div id="deleteConfirmModal" class="modal-overlay" aria-hidden="true" role="dialog">
+    <div class="modal-card modal-confirm">
+      <div class="confirm-icon-wrap">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3>حذف المهمة؟</h3>
+      <p id="deleteConfirmMessage">هل أنت متأكد من حذف هذه المهمة وسجل الوقت والأرباح المحسوبة الخاصة بها؟</p>
+      <div class="modal-footer">
+        <button id="cancelDeleteBtn" class="btn btn-secondary">إلغاء</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger">
+          <i class="fa-solid fa-trash-can"></i>
+          نعم، احذف
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  </div>
+</body>
+</html>
