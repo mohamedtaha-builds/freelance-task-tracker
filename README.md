@@ -2,6 +2,8 @@
 
 [Live Demo](https://mohamedtaha-builds.github.io/freelance-task-tracker/)
 
+![Freelance Task Tracker Preview](./preview.png)
+
 A lightweight, Arabic RTL dashboard for organizing freelance work, tracking time, and keeping completed-task payouts visible.
 
 ## Features
